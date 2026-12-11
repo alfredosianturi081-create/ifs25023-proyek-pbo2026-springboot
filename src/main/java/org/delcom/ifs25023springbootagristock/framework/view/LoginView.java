@@ -4,6 +4,7 @@ import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.notification.Notification;
@@ -85,7 +86,24 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
         RouterLink registerLink = new RouterLink("Belum punya akun? Daftar", RegisterView.class);
         registerLink.getStyle().set("align-self", "flex-end").set("cursor", "pointer");
 
-        add(PageCard.authCard(title, subtitle, username, password, loadingBar, loginButton, registerLink));
+        VerticalLayout form = new VerticalLayout(title, subtitle, username, password, loadingBar, loginButton, registerLink);
+        form.setPadding(false);
+        form.setSpacing(false);
+        form.setWidthFull();
+        form.getStyle().set("gap", "0.45rem");
+
+        Div card = new Div(form);
+        card.getElement().setAttribute("role", "main");
+        card.getStyle()
+                .set("width", "100%")
+                .set("max-width", "420px")
+                .set("background", "#FFFFFF")
+                .set("border", "1px solid #E5E7EB")
+                .set("border-radius", "12px")
+                .set("padding", "1.35rem")
+                .set("box-shadow", "0 8px 24px rgba(15, 23, 42, 0.08)")
+                .set("box-sizing", "border-box");
+        add(card);
     }
 
     @Override
