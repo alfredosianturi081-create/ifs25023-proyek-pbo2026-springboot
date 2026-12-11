@@ -79,6 +79,11 @@ final class ModalDialogs {
         footer.add(footerButtons);
 
         Div shell = new Div(header, loadingBar, body, footer);
+        mountShell(dialog, shell);
+    }
+
+    /** Memasang shell ke dialog (gaya kartu + hilangkan padding bawaan overlay). Dipakai bersama ImagePreviewDialog. */
+    static void mountShell(Dialog dialog, Div shell) {
         shell.getStyle()
                 .set("display", "flex")
                 .set("flex-direction", "column")

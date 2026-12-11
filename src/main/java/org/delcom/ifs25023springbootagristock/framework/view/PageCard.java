@@ -29,4 +29,26 @@ final class PageCard {
         card.getElement().setAttribute("role", "main");
         return card;
     }
+
+    /** Kartu form untuk halaman login/register (lebar maksimum 420px). */
+    static Div authCard(Component... content) {
+        VerticalLayout form = new VerticalLayout(content);
+        form.setPadding(false);
+        form.setSpacing(false);
+        form.setWidthFull();
+        form.getStyle().set("gap", "0.45rem");
+
+        Div card = new Div(form);
+        card.getElement().setAttribute("role", "main");
+        card.getStyle()
+                .set("width", "100%")
+                .set("max-width", "420px")
+                .set("background", "#FFFFFF")
+                .set("border", "1px solid #E5E7EB")
+                .set("border-radius", "12px")
+                .set("padding", "1.35rem")
+                .set("box-shadow", "0 8px 24px rgba(15, 23, 42, 0.08)")
+                .set("box-sizing", "border-box");
+        return card;
+    }
 }
