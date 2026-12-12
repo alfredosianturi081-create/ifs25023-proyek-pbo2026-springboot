@@ -184,6 +184,9 @@ class RepositoryTest {
     void schemaInitializerIsIdempotent() {
         DataSource ds = h2();
         SchemaInitializer.initialize(ds);
+        assertTrue(new JdbcUserRepository(ds).findAll().isEmpty());
+        assertTrue(new JdbcAgriInputRepository(ds).findAll().isEmpty());
+        assertTrue(new JdbcAgriMovementRepository(ds).findAll().isEmpty());
     }
 
     /** DataSource tiruan yang INSERT-nya berhasil tetapi tidak mengembalikan generated key. */

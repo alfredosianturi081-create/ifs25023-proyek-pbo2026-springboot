@@ -72,14 +72,28 @@ class UseCaseTest {
     @Test
     void ensureRootAdminSeedsOnceAndValidates() throws Exception {
         User first = auth.ensureRootAdmin("admin", "admin");
-        User second = auth.ensureRootAdmin("admin", "lain");
+        String firstHash = first.getPasswordHash();
+        User same = auth.ensureRootAdmin("admin", "admin");
+        assertEquals(firstHash, same.getPasswordHash());
+        User second = auth.ensureRootAdmin("admin", "lain-lagi");
         assertEquals(Role.ADMIN, first.getRole());
         assertEquals(first.getId(), second.getId());
         assertEquals(1, users.listUsers().size());
+        assertNotEquals(firstHash, second.getPasswordHash());
+        assertEquals(first.getId(), auth.login("admin", "lain-lagi").getId());
+        assertThrows(ValidationException.class, () -> auth.login("admin", "admin"));
         assertThrows(ValidationException.class, () -> auth.ensureRootAdmin(" ", "x"));
         assertThrows(ValidationException.class, () -> auth.ensureRootAdmin(null, "x"));
         assertThrows(ValidationException.class, () -> auth.ensureRootAdmin("a", " "));
         assertThrows(ValidationException.class, () -> auth.ensureRootAdmin("a", null));
+    }
+
+    @Test
+    void ensureRootAdminUpgradesLegacyHash() throws Exception {
+        User legacy = userRepository.save("admin", "bukan-bcrypt-hash-lama", "Administrator", Role.ADMIN);
+        User fixed = auth.ensureRootAdmin("admin", "admin12345");
+        assertEquals(legacy.getId(), fixed.getId());
+        assertEquals(legacy.getId(), auth.login("admin", "admin12345").getId());
     }
 
     // ---------- User ----------

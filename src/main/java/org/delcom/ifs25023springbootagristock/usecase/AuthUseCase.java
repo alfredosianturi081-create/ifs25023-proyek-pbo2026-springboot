@@ -6,6 +6,7 @@ import org.delcom.ifs25023springbootagristock.domain.exception.ValidationExcepti
 import org.delcom.ifs25023springbootagristock.domain.repository.IPasswordHasher;
 import org.delcom.ifs25023springbootagristock.domain.repository.IUserRepository;
 
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 /** Proses bisnis autentikasi: registrasi, login, dan seed admin. */
@@ -55,7 +56,17 @@ public class AuthUseCase {
             throw new ValidationException("ROOT_USERNAME dan ROOT_PASSWORD wajib diisi");
         }
         String cleanUsername = username.trim();
-        return userRepository.findByUsername(cleanUsername).orElseGet(() ->
-                userRepository.save(cleanUsername, passwordHasher.hash(password), "Administrator", Role.ADMIN));
+        Optional<User> existing = userRepository.findByUsername(cleanUsername);
+        if (existing.isEmpty()) {
+            return userRepository.save(cleanUsername, passwordHasher.hash(password), "Administrator", Role.ADMIN);
+        }
+        // ROOT_PASSWORD adalah sumber kebenaran akun root: hash lama (mis. SHA-256 dari versi sebelumnya
+        // atau password .env yang sudah diganti) diperbarui agar login admin selalu sesuai konfigurasi.
+        User root = existing.get();
+        if (!passwordHasher.matches(password, root.getPasswordHash())) {
+            root.setPasswordHash(passwordHasher.hash(password));
+            return userRepository.save(root);
+        }
+        return root;
     }
 }
