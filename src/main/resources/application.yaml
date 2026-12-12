@@ -1,6 +1,6 @@
 spring:
   application:
-    name: ifs25023-proyek-pbo2026-springboot-agristock
+    name: ifs25023-proyek-pbo2026-springboot
   datasource:
     # Default sama dengan .env.example agar aplikasi tidak crash saat .env tidak ada di server
     # (.env tidak ikut ke Git/paket deploy). Nilai asli tetap diambil dari .env / environment variable.
