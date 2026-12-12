@@ -24,6 +24,7 @@ import org.delcom.ifs25023springbootagristock.framework.auth.AuthSession;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Layout utama untuk halaman yang memerlukan login.
@@ -237,8 +238,8 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver, AfterN
         }
 
         String initial = user.getFullName() == null || user.getFullName().isBlank()
-                ? user.getUsername().substring(0, 1).toUpperCase()
-                : user.getFullName().substring(0, 1).toUpperCase();
+                ? user.getUsername().substring(0, 1).toUpperCase(Locale.ROOT)
+                : user.getFullName().substring(0, 1).toUpperCase(Locale.ROOT);
         headerAvatarInitial.setText(initial);
 
         headerAvatar.removeAll();

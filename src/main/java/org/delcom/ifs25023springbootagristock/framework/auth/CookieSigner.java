@@ -17,6 +17,7 @@ import java.util.HexFormat;
  */
 final class CookieSigner {
     private static final String ALGORITHM = "HmacSHA256";
+    private static final SecureRandom RANDOM = new SecureRandom();
     private static final byte[] KEY = resolveKey();
 
     private CookieSigner() {
@@ -36,7 +37,7 @@ final class CookieSigner {
             return MessageDigest.getInstance("SHA-256").digest(seed.getBytes(StandardCharsets.UTF_8));
         } catch (GeneralSecurityException ex) {
             byte[] random = new byte[32];
-            new SecureRandom().nextBytes(random);
+            RANDOM.nextBytes(random);
             return random;
         }
     }

@@ -29,6 +29,7 @@ import org.delcom.ifs25023springbootagristock.usecase.UserUseCase;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicReference;
 
 /** Pengaturan akun: nama, password, dan foto profil. */
@@ -191,7 +192,7 @@ public class ProfileView extends VerticalLayout {
     private void refreshPhoto(User user) {
         String source = user.getFullName() == null || user.getFullName().isBlank()
                 ? user.getUsername() : user.getFullName();
-        photoInitial.setText(source.substring(0, 1).toUpperCase());
+        photoInitial.setText(source.substring(0, 1).toUpperCase(Locale.ROOT));
 
         photoFrame.removeAll();
         if (user.getPhotoPath() == null || user.getPhotoPath().isBlank()) {
