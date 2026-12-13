@@ -4,6 +4,7 @@ import org.delcom.ifs25023springbootagristock.domain.entity.AiGeneratedAgriRecom
 import org.delcom.ifs25023springbootagristock.domain.repository.IAgriAiService;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /** Stub AI deterministik untuk unit test (tanpa jaringan). */
@@ -26,7 +27,7 @@ public class InMemoryAgriAiService implements IAgriAiService {
     @Override
     public List<AiGeneratedAgriRecommendation> generateRecommendations(String prompt) {
         this.lastPrompt = prompt;
-        return fixedResult;
+        return Collections.unmodifiableList(fixedResult);
     }
 
     public String getLastPrompt() {

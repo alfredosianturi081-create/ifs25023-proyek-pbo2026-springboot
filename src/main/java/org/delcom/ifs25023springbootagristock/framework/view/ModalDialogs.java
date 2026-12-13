@@ -13,6 +13,13 @@ import com.vaadin.flow.component.progressbar.ProgressBar;
  */
 final class ModalDialogs {
 
+    private static final String PROP_BACKGROUND = "background";
+    private static final String PROP_PADDING = "padding";
+    private static final String PROP_BOX_SIZING = "box-sizing";
+    private static final String PROP_WIDTH = "width";
+    private static final String BORDER_BOX = "border-box";
+    private static final String WHITE = "#FFFFFF";
+
     enum Tone {
         PRIMARY("#2563EB"),
         DANGER("#DC2626");
@@ -37,17 +44,17 @@ final class ModalDialogs {
         Span headerTitle = new Span(title);
         headerTitle.getStyle()
                 .set("margin", "0")
-                .set("color", "#FFFFFF")
+                .set("color", WHITE)
                 .set("font-size", "1.125rem")
                 .set("font-weight", "600")
                 .set("line-height", "1.4");
 
         Div header = new Div(headerTitle);
         header.getStyle()
-                .set("background", tone.headerColor)
-                .set("padding", "1rem 1.5rem")
-                .set("box-sizing", "border-box")
-                .set("width", "100%");
+                .set(PROP_BACKGROUND, tone.headerColor)
+                .set(PROP_PADDING, "1rem 1.5rem")
+                .set(PROP_BOX_SIZING, BORDER_BOX)
+                .set(PROP_WIDTH, "100%");
 
         loadingBar.setIndeterminate(true);
         loadingBar.setVisible(false);
@@ -55,12 +62,12 @@ final class ModalDialogs {
 
         Div body = new Div(bodyContent);
         body.getStyle()
-                .set("background", "#FFFFFF")
-                .set("padding", "1.25rem 1.5rem")
+                .set(PROP_BACKGROUND, WHITE)
+                .set(PROP_PADDING, "1.25rem 1.5rem")
                 .set("overflow", "auto")
                 .set("max-height", "65vh")
-                .set("box-sizing", "border-box")
-                .set("width", "100%");
+                .set(PROP_BOX_SIZING, BORDER_BOX)
+                .set(PROP_WIDTH, "100%");
 
         Div footer = new Div();
         footer.getStyle()
@@ -68,11 +75,11 @@ final class ModalDialogs {
                 .set("justify-content", "flex-end")
                 .set("align-items", "center")
                 .set("gap", "0.75rem")
-                .set("background", "#F3F4F6")
+                .set(PROP_BACKGROUND, "#F3F4F6")
                 .set("border-top", "1px solid #E5E7EB")
-                .set("padding", "0.85rem 1.5rem 1.1rem")
-                .set("box-sizing", "border-box")
-                .set("width", "100%");
+                .set(PROP_PADDING, "0.85rem 1.5rem 1.1rem")
+                .set(PROP_BOX_SIZING, BORDER_BOX)
+                .set(PROP_WIDTH, "100%");
         for (Button button : footerButtons) {
             button.getStyle().set("cursor", "pointer");
         }
@@ -82,10 +89,10 @@ final class ModalDialogs {
         shell.getStyle()
                 .set("display", "flex")
                 .set("flex-direction", "column")
-                .set("width", "100%")
+                .set(PROP_WIDTH, "100%")
                 .set("overflow", "hidden")
                 .set("border-radius", "12px")
-                .set("background", "#FFFFFF");
+                .set(PROP_BACKGROUND, WHITE);
 
         dialog.removeAll();
         dialog.add(shell);
