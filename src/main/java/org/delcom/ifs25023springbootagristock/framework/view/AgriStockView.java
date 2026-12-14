@@ -483,10 +483,7 @@ public class AgriStockView extends VerticalLayout {
             saveButton.setEnabled(false);
             String newImage = null;
             try {
-                if (pendingName.get() != null && pendingData.get() != null) {
-                    newImage = fileStorage.store("inputs", pendingName.get(),
-                            new ByteArrayInputStream(pendingData.get()));
-                }
+                newImage = storeUpload("inputs", pendingName, pendingData);
                 AgriInput saved;
                 if (editing) {
                     saved = stockUseCase.updateInput(existing.getId(), new AgriStockUseCase.InputData(
@@ -536,35 +533,12 @@ public class AgriStockView extends VerticalLayout {
     }
 
     private void openDeleteInputDialog(AgriInput input) {
-        Dialog dialog = new Dialog();
-        ProgressBar loadingBar = new ProgressBar();
-
-        Span message = new Span("Hapus item berikut? Tindakan ini tidak dapat dibatalkan.");
-        Span detail = new Span(presenter.formatInputLine(input));
-        detail.getStyle().set(DISPLAY, BLOCK).set(MARGIN_TOP, "0.5rem").set(FONT_WEIGHT, "600");
-        Div body = new Div(message, detail);
-
-        Button confirmButton = new Button(HAPUS, VaadinIcon.TRASH.create());
-        confirmButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_ERROR);
-        confirmButton.addClickListener(event -> {
-            loadingBar.setVisible(true);
-            confirmButton.setEnabled(false);
-            try {
-                AgriInput deleted = stockUseCase.deleteInput(input.getId());
-                fileStorage.delete(deleted.getImagePath());
-                showSuccess(presenter.showInputDeleted(deleted));
-                dialog.close();
-                refreshAll();
-            } catch (DomainException | IOException ex) {
-                loadingBar.setVisible(false);
-                confirmButton.setEnabled(true);
-                showError(presenter.showValidationError(ex.getMessage()));
-            }
-        });
-        Button cancelButton = new Button(BATAL, VaadinIcon.CLOSE.create(), event -> dialog.close());
-        ModalDialogs.build(dialog, "Menghapus Item", ModalDialogs.Tone.DANGER, loadingBar, body,
-                cancelButton, confirmButton);
-        dialog.open();
+        openDeleteDialog("Menghapus Item", "Hapus item berikut? Tindakan ini tidak dapat dibatalkan.",
+                presenter.formatInputLine(input), () -> {
+                    AgriInput deleted = stockUseCase.deleteInput(input.getId());
+                    fileStorage.delete(deleted.getImagePath());
+                    showSuccess(presenter.showInputDeleted(deleted));
+                });
     }
 
     // ---------- Dialog pergerakan ----------
@@ -613,10 +587,7 @@ public class AgriStockView extends VerticalLayout {
                 User user = requireUser();
                 AgriInput selected = inputSelect.getValue();
                 Integer inputId = selected == null ? null : selected.getId();
-                if (pendingName.get() != null && pendingData.get() != null) {
-                    proof = fileStorage.store("proofs", pendingName.get(),
-                            new ByteArrayInputStream(pendingData.get()));
-                }
+                proof = storeUpload("proofs", pendingName, pendingData);
                 AgriMovement movement = stockUseCase.recordMovement(user.getId(), inputId, typeSelect.getValue(),
                         quantityField.getValue(), noteField.getValue(), proof);
                 AgriInput updated = stockUseCase.getInput(inputId);
@@ -642,11 +613,29 @@ public class AgriStockView extends VerticalLayout {
     }
 
     private void openDeleteMovementDialog(AgriStockUseCase.MovementEntry entry) {
+        openDeleteDialog("Menghapus Pergerakan",
+                "Hapus pergerakan berikut? Stok item akan dikembalikan seperti sebelum pergerakan ini.",
+                presenter.formatMovementLine(entry.movement(), entry.inputName(), entry.unit()), () -> {
+                    User user = requireUser();
+                    AgriMovement deleted = stockUseCase.deleteMovement(user.getId(), entry.movement().getId());
+                    fileStorage.delete(deleted.getProofPath());
+                    showSuccess(presenter.showMovementDeleted(deleted, entry.inputName(), entry.unit()));
+                });
+    }
+
+    /** Aksi penghapusan yang dijalankan setelah pengguna menekan tombol konfirmasi. */
+    @FunctionalInterface
+    private interface DeleteAction {
+        void run() throws DomainException, IOException;
+    }
+
+    /** Dialog konfirmasi hapus yang dipakai bersama oleh item katalog dan pergerakan stok. */
+    private void openDeleteDialog(String title, String question, String detailText, DeleteAction action) {
         Dialog dialog = new Dialog();
         ProgressBar loadingBar = new ProgressBar();
 
-        Span message = new Span("Hapus pergerakan berikut? Stok item akan dikembalikan seperti sebelum pergerakan ini.");
-        Span detail = new Span(presenter.formatMovementLine(entry.movement(), entry.inputName(), entry.unit()));
+        Span message = new Span(question);
+        Span detail = new Span(detailText);
         detail.getStyle().set(DISPLAY, BLOCK).set(MARGIN_TOP, "0.5rem").set(FONT_WEIGHT, "600");
         Div body = new Div(message, detail);
 
@@ -656,10 +645,7 @@ public class AgriStockView extends VerticalLayout {
             loadingBar.setVisible(true);
             confirmButton.setEnabled(false);
             try {
-                User user = requireUser();
-                AgriMovement deleted = stockUseCase.deleteMovement(user.getId(), entry.movement().getId());
-                fileStorage.delete(deleted.getProofPath());
-                showSuccess(presenter.showMovementDeleted(deleted, entry.inputName(), entry.unit()));
+                action.run();
                 dialog.close();
                 refreshAll();
             } catch (DomainException | IOException ex) {
@@ -669,8 +655,7 @@ public class AgriStockView extends VerticalLayout {
             }
         });
         Button cancelButton = new Button(BATAL, VaadinIcon.CLOSE.create(), event -> dialog.close());
-        ModalDialogs.build(dialog, "Menghapus Pergerakan", ModalDialogs.Tone.DANGER, loadingBar, body,
-                cancelButton, confirmButton);
+        ModalDialogs.build(dialog, title, ModalDialogs.Tone.DANGER, loadingBar, body, cancelButton, confirmButton);
         dialog.open();
     }
 
@@ -789,6 +774,15 @@ public class AgriStockView extends VerticalLayout {
         upload.setMaxFileSize((int) MAX_UPLOAD_BYTES);
         upload.setWidthFull();
         return upload;
+    }
+
+    /** Menyimpan file yang sudah diunggah; null bila pengguna tidak memilih file. */
+    private String storeUpload(String folder, AtomicReference<String> name, AtomicReference<byte[]> data)
+            throws IOException {
+        if (name.get() == null || data.get() == null) {
+            return null;
+        }
+        return fileStorage.store(folder, name.get(), new ByteArrayInputStream(data.get()));
     }
 
     private void deleteQuietly(String relativePath) {

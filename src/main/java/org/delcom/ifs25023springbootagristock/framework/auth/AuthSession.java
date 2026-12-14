@@ -161,6 +161,7 @@ public final class AuthSession {
         cookie.setPath("/");
         cookie.setHttpOnly(true);
         cookie.setSecure(true);
+        cookie.setAttribute("SameSite", "Lax");
         cookie.setMaxAge(0);
         response.addCookie(cookie);
     }
