@@ -67,16 +67,6 @@ pipeline {
                     ./mvnw -B clean verify -Pproduction \
                         -Dmaven.repo.local="$MAVEN_LOCAL_REPO"
 
-                    echo "=== Prepare SonarQube Java dependency classpaths ==="
-                    ./mvnw -B -q org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath \
-                        -DincludeScope=runtime \
-                        -Dmdep.outputFile=target/sonar-java-libraries.txt \
-                        -Dmaven.repo.local="$MAVEN_LOCAL_REPO"
-                    ./mvnw -B -q org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath \
-                        -DincludeScope=test \
-                        -Dmdep.outputFile=target/sonar-java-test-libraries.txt \
-                        -Dmaven.repo.local="$MAVEN_LOCAL_REPO"
-
                     echo "=== Build & Tests Passed ==="
                     ls -lh target/*.jar || true
                     ls -lh target/site/jacoco/jacoco.xml || true
@@ -185,10 +175,7 @@ pipeline {
                 docker {
                     image 'sonarsource/sonar-scanner-cli:latest'
                     reuseNode true
-                    args '''
-                        --network cicd-network
-                        -v /var/jenkins_home/.m2:/var/jenkins_home/.m2
-                    '''
+                    args '--network cicd-network'
                 }
             }
 
@@ -199,16 +186,9 @@ pipeline {
 
                         echo "=== SonarQube Analysis ==="
 
-                        test -s target/sonar-java-libraries.txt
-                        test -s target/sonar-java-test-libraries.txt
-                        JAVA_LIBRARIES="$(tr ':' ',' < target/sonar-java-libraries.txt)"
-                        TEST_JAVA_LIBRARIES="$(tr ':' ',' < target/sonar-java-test-libraries.txt)"
-
                         sonar-scanner \
                             -Dsonar.java.binaries=target/classes \
                             -Dsonar.java.test.binaries=target/test-classes \
-                            -Dsonar.java.libraries="$JAVA_LIBRARIES" \
-                            -Dsonar.java.test.libraries="$TEST_JAVA_LIBRARIES" \
                             -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
 
                         echo "=== SonarQube Analysis Completed ==="
