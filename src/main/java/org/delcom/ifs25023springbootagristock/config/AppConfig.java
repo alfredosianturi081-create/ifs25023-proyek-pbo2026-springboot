@@ -40,7 +40,11 @@ public class AppConfig {
             @Value("${spring.datasource.password:}") String password,
             @Value("${app.fallback-database-url}") String fallbackUrl
     ) {
-        return DataSourceFactory.create(url, username, password, fallbackUrl, DB_CONNECTION_TIMEOUT_MS);
+        DataSource dataSource = DataSourceFactory.create(url, username, password, fallbackUrl,
+                DB_CONNECTION_TIMEOUT_MS);
+        // Skema dibuat sekali di sini sehingga semua repository otomatis bergantung pada DataSource saja.
+        SchemaInitializer.initialize(dataSource);
+        return dataSource;
     }
 
     @Bean
@@ -55,18 +59,16 @@ public class AppConfig {
 
     @Bean
     public IUserRepository userRepository(DataSource dataSource) {
-        SchemaInitializer.initialize(dataSource);
         return new JdbcUserRepository(dataSource);
     }
 
     @Bean
-    public IAgriInputRepository agriInputRepository(DataSource dataSource, IUserRepository userRepository) {
-        // Bergantung pada userRepository agar skema (users + agri_inputs + agri_movements) pasti sudah dibuat.
+    public IAgriInputRepository agriInputRepository(DataSource dataSource) {
         return new JdbcAgriInputRepository(dataSource);
     }
 
     @Bean
-    public IAgriMovementRepository agriMovementRepository(DataSource dataSource, IUserRepository userRepository) {
+    public IAgriMovementRepository agriMovementRepository(DataSource dataSource) {
         return new JdbcAgriMovementRepository(dataSource);
     }
 
