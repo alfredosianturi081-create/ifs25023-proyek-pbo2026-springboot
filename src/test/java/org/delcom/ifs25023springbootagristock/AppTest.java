@@ -28,7 +28,6 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -121,11 +120,11 @@ class AppTest {
     void mainDelegatesToSpringApplicationRun() throws Exception {
         ConfigurableApplicationContext context = mock(ConfigurableApplicationContext.class);
         try (MockedStatic<SpringApplication> mocked = mockStatic(SpringApplication.class)) {
-            mocked.when(() -> SpringApplication.run(eq(App.class), any(String[].class))).thenReturn(context);
+            mocked.when(() -> SpringApplication.run(eq(App.class))).thenReturn(context);
 
             App.main(new String[]{"--server.port=0"});
 
-            mocked.verify(() -> SpringApplication.run(eq(App.class), any(String[].class)));
+            mocked.verify(() -> SpringApplication.run(eq(App.class)));
         }
     }
 }

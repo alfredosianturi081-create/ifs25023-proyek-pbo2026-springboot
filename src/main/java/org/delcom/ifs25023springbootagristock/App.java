@@ -18,8 +18,12 @@ import java.io.IOException;
 @PWA(name = "AgriStock", shortName = "AgriStock", iconPath = "icons/icon.png")
 public class App implements AppShellConfigurator {
 
+    /**
+     * Konfigurasi aplikasi dibaca dari .env / environment (APP_PORT, DB_*, ROOT_*, OPENAI_*), bukan dari argumen
+     * baris perintah, sehingga {@code args} sengaja tidak diteruskan.
+     */
     public static void main(String[] args) throws IOException {
         DotEnv.load();
-        SpringApplication.run(App.class, args);
+        SpringApplication.run(App.class);
     }
 }
