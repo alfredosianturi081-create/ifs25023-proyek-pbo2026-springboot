@@ -489,12 +489,10 @@ public class AgriStockView extends VerticalLayout {
                 }
                 AgriInput saved;
                 if (editing) {
-                    saved = stockUseCase.updateInput(existing.getId(), nameField.getValue(),
-                            categoryField.getValue(), unitField.getValue(), stockField.getValue(),
-                            minStockField.getValue(), expiryField.getValue(), newImage);
-                    if (newImage != null && existing.getImagePath() != null) {
-                        fileStorage.delete(existing.getImagePath());
-                    }
+                    saved = stockUseCase.updateInput(existing.getId(), new AgriStockUseCase.InputData(
+                            nameField.getValue(), categoryField.getValue(), unitField.getValue(),
+                            stockField.getValue(), minStockField.getValue(), expiryField.getValue(), newImage));
+                    deleteReplacedImage(existing, newImage);
                     showSuccess(presenter.showInputUpdated(saved));
                 } else {
                     saved = stockUseCase.addInput(nameField.getValue(), categoryField.getValue(),
@@ -514,12 +512,27 @@ public class AgriStockView extends VerticalLayout {
         Button cancelButton = new Button(BATAL, VaadinIcon.CLOSE.create(), event -> dialog.close());
 
         VerticalLayout body = new VerticalLayout(nameField, categoryField, unitField, stockField, minStockField,
-                expiryField, new Span(editing ? "Ganti gambar (opsional)" : "Gambar item (opsional)"), upload);
+                expiryField, new Span(imageFieldLabel(editing)), upload);
         body.setPadding(false);
         body.setSpacing(true);
-        ModalDialogs.build(dialog, editing ? "Mengubah Item #" + existing.getId() : "Menambah Item",
+        ModalDialogs.build(dialog, inputDialogTitle(existing),
                 ModalDialogs.Tone.PRIMARY, loadingBar, body, cancelButton, saveButton);
         dialog.open();
+    }
+
+    private static String imageFieldLabel(boolean editing) {
+        return editing ? "Ganti gambar (opsional)" : "Gambar item (opsional)";
+    }
+
+    private static String inputDialogTitle(AgriInput existing) {
+        return existing != null ? "Mengubah Item #" + existing.getId() : "Menambah Item";
+    }
+
+    /** Menghapus gambar lama setelah gambar baru berhasil tersimpan. */
+    private void deleteReplacedImage(AgriInput existing, String newImage) throws IOException {
+        if (newImage != null && existing.getImagePath() != null) {
+            fileStorage.delete(existing.getImagePath());
+        }
     }
 
     private void openDeleteInputDialog(AgriInput input) {

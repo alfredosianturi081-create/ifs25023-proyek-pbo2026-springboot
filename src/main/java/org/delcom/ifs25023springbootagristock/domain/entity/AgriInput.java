@@ -21,19 +21,6 @@ public class AgriInput implements Serializable {
     public AgriInput() {
     }
 
-    public AgriInput(Integer id, String name, String category, String unit, int stock, int minStock,
-                     LocalDate expiryDate, String imagePath, LocalDateTime updatedAt) {
-        this.id = id;
-        this.name = name;
-        this.category = category;
-        this.unit = unit;
-        this.stock = stock;
-        this.minStock = minStock;
-        this.expiryDate = expiryDate;
-        this.imagePath = imagePath;
-        this.updatedAt = updatedAt;
-    }
-
     public Integer getId() {
         return id;
     }

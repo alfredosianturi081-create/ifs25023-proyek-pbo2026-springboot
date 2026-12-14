@@ -1,5 +1,6 @@
 package org.delcom.ifs25023springbootagristock.domain;
 
+import org.delcom.ifs25023springbootagristock.TestData;
 import org.delcom.ifs25023springbootagristock.domain.entity.AgriInput;
 import org.delcom.ifs25023springbootagristock.domain.entity.AgriMovement;
 import org.delcom.ifs25023springbootagristock.domain.entity.AiGeneratedAgriRecommendation;
@@ -24,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class DomainTest {
 
     private static AgriMovement mv(Integer id, int quantity, MovementType type, int minute) {
-        return new AgriMovement(id, 1, 1, type, quantity, "n" + id, null, LocalDateTime.of(2026, 12, 1, 10, minute));
+        return TestData.agriMovement(id, 1, 1, type, quantity, "n" + id, null, LocalDateTime.of(2026, 12, 1, 10, minute));
     }
 
     @Test
@@ -150,7 +151,7 @@ class DomainTest {
         for (SortOption option : SortOption.values()) {
             assertFalse(option.getLabel().isBlank());
         }
-        AgriMovement noDate = new AgriMovement(9, 1, 1, MovementType.IN, 1, null, null, null);
+        AgriMovement noDate = TestData.agriMovement(9, 1, 1, MovementType.IN, 1, null, null, null);
         assertEquals(9, ids(SortOption.NEWEST_FIRST, noDate, a).get(1));
         assertEquals(9, ids(SortOption.OLDEST_FIRST, noDate, a).get(1));
     }

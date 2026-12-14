@@ -94,7 +94,7 @@ class AgriStockUseCaseTest {
     @Test
     void updateInputKeepsOrReplacesImage() throws Exception {
         AgriInput padi = padi();
-        AgriInput kept = stock.updateInput(padi.getId(), "Padi Baru", "Benih Unggul", "kg", 9, 2, null, null);
+        AgriInput kept = stock.updateInput(padi.getId(), new AgriStockUseCase.InputData("Padi Baru", "Benih Unggul", "kg", 9, 2, null, null));
         assertEquals("Padi Baru", kept.getName());
         assertEquals("Benih Unggul", kept.getCategory());
         assertEquals("kg", kept.getUnit());
@@ -104,17 +104,17 @@ class AgriStockUseCaseTest {
         assertEquals("inputs/a.png", kept.getImagePath());
 
         assertEquals("inputs/b.png",
-                stock.updateInput(padi.getId(), "P", "B", "kg", 1, 1, TODAY, "inputs/b.png").getImagePath());
-        assertNull(stock.updateInput(padi.getId(), "P", "B", "kg", 1, 1, TODAY, " ").getImagePath());
+                stock.updateInput(padi.getId(), new AgriStockUseCase.InputData("P", "B", "kg", 1, 1, TODAY, "inputs/b.png")).getImagePath());
+        assertNull(stock.updateInput(padi.getId(), new AgriStockUseCase.InputData("P", "B", "kg", 1, 1, TODAY, " ")).getImagePath());
     }
 
     @Test
     void updateInputErrors() throws Exception {
         AgriInput padi = padi();
-        assertThrows(EntityNotFoundException.class, () -> stock.updateInput(99, "n", "k", "u", 1, 1, null, null));
-        assertThrows(ValidationException.class, () -> stock.updateInput(null, "n", "k", "u", 1, 1, null, null));
-        assertThrows(ValidationException.class, () -> stock.updateInput(padi.getId(), " ", "k", "u", 1, 1, null, null));
-        assertThrows(ValidationException.class, () -> stock.updateInput(padi.getId(), "n", "k", "u", -1, 1, null, null));
+        assertThrows(EntityNotFoundException.class, () -> stock.updateInput(99, new AgriStockUseCase.InputData("n", "k", "u", 1, 1, null, null)));
+        assertThrows(ValidationException.class, () -> stock.updateInput(null, new AgriStockUseCase.InputData("n", "k", "u", 1, 1, null, null)));
+        assertThrows(ValidationException.class, () -> stock.updateInput(padi.getId(), new AgriStockUseCase.InputData(" ", "k", "u", 1, 1, null, null)));
+        assertThrows(ValidationException.class, () -> stock.updateInput(padi.getId(), new AgriStockUseCase.InputData("n", "k", "u", -1, 1, null, null)));
     }
 
     @Test
@@ -278,9 +278,9 @@ class AgriStockUseCaseTest {
                 assertThrows(ValidationException.class, () -> stock.deleteMovement(1, in.getId())).getMessage());
 
         // membatalkan OUT yang membuat stok melewati batas maksimum
-        stock.updateInput(padi.getId(), "P", "B", "sak", 10, 1, null, null);
+        stock.updateInput(padi.getId(), new AgriStockUseCase.InputData("P", "B", "sak", 10, 1, null, null));
         AgriMovement out = stock.recordMovement(1, padi.getId(), MovementType.OUT, 5, null, null);
-        stock.updateInput(padi.getId(), "P", "B", "sak", AgriStockUseCase.MAX_STOCK, 1, null, null);
+        stock.updateInput(padi.getId(), new AgriStockUseCase.InputData("P", "B", "sak", AgriStockUseCase.MAX_STOCK, 1, null, null));
         assertThrows(ValidationException.class, () -> stock.deleteMovement(1, out.getId()));
         assertEquals(AgriStockUseCase.MAX_STOCK, stock.getInput(padi.getId()).getStock());
     }

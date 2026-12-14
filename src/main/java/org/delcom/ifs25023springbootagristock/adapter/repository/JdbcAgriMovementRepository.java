@@ -131,14 +131,15 @@ public class JdbcAgriMovementRepository implements IAgriMovementRepository {
     }
 
     private static AgriMovement map(ResultSet rs) throws SQLException {
-        return new AgriMovement(
-                rs.getInt("id"),
-                rs.getInt("agri_input_id"),
-                rs.getInt("user_id"),
-                MovementType.valueOf(rs.getString("type")),
-                rs.getInt("quantity"),
-                rs.getString("note"),
-                rs.getString("proof_path"),
-                rs.getTimestamp("created_at").toLocalDateTime());
+        AgriMovement movement = new AgriMovement();
+        movement.setId(rs.getInt("id"));
+        movement.setAgriInputId(rs.getInt("agri_input_id"));
+        movement.setUserId(rs.getInt("user_id"));
+        movement.setType(MovementType.valueOf(rs.getString("type")));
+        movement.setQuantity(rs.getInt("quantity"));
+        movement.setNote(rs.getString("note"));
+        movement.setProofPath(rs.getString("proof_path"));
+        movement.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+        return movement;
     }
 }

@@ -41,6 +41,11 @@ public class AgriStockUseCase {
     public record MovementEntry(AgriMovement movement, String inputName, String unit) {
     }
 
+    /** Data isian katalog yang dikirim dari form saat mengubah item. imagePath null = gambar lama dipertahankan. */
+    public record InputData(String name, String category, String unit, Integer stock, Integer minStock,
+                            LocalDate expiryDate, String imagePath) {
+    }
+
     private final IAgriInputRepository inputRepository;
     private final IAgriMovementRepository movementRepository;
     private final Clock clock;
@@ -60,26 +65,29 @@ public class AgriStockUseCase {
 
     public AgriInput addInput(String name, String category, String unit, Integer stock, Integer minStock,
                               LocalDate expiryDate, String imagePath) throws ValidationException {
-        AgriInput input = new AgriInput(null, requireText(name, "Nama", MAX_NAME_LENGTH),
-                requireText(category, "Kategori", MAX_CATEGORY_LENGTH),
-                requireText(unit, "Satuan", MAX_UNIT_LENGTH),
-                requireStock(stock, "Stok"), requireStock(minStock, "Stok minimum"),
-                expiryDate, blankToNull(imagePath), LocalDateTime.now(clock));
+        AgriInput input = new AgriInput();
+        input.setName(requireText(name, "Nama", MAX_NAME_LENGTH));
+        input.setCategory(requireText(category, "Kategori", MAX_CATEGORY_LENGTH));
+        input.setUnit(requireText(unit, "Satuan", MAX_UNIT_LENGTH));
+        input.setStock(requireStock(stock, "Stok"));
+        input.setMinStock(requireStock(minStock, "Stok minimum"));
+        input.setExpiryDate(expiryDate);
+        input.setImagePath(blankToNull(imagePath));
+        input.setUpdatedAt(LocalDateTime.now(clock));
         return inputRepository.save(input);
     }
 
     /** Mengubah item katalog. imagePath null berarti gambar lama dipertahankan. */
-    public AgriInput updateInput(Integer id, String name, String category, String unit, Integer stock,
-                                 Integer minStock, LocalDate expiryDate, String imagePath) throws DomainException {
+    public AgriInput updateInput(Integer id, InputData data) throws DomainException {
         AgriInput existing = getInput(id);
-        existing.setName(requireText(name, "Nama", MAX_NAME_LENGTH));
-        existing.setCategory(requireText(category, "Kategori", MAX_CATEGORY_LENGTH));
-        existing.setUnit(requireText(unit, "Satuan", MAX_UNIT_LENGTH));
-        existing.setStock(requireStock(stock, "Stok"));
-        existing.setMinStock(requireStock(minStock, "Stok minimum"));
-        existing.setExpiryDate(expiryDate);
-        if (imagePath != null) {
-            existing.setImagePath(blankToNull(imagePath));
+        existing.setName(requireText(data.name(), "Nama", MAX_NAME_LENGTH));
+        existing.setCategory(requireText(data.category(), "Kategori", MAX_CATEGORY_LENGTH));
+        existing.setUnit(requireText(data.unit(), "Satuan", MAX_UNIT_LENGTH));
+        existing.setStock(requireStock(data.stock(), "Stok"));
+        existing.setMinStock(requireStock(data.minStock(), "Stok minimum"));
+        existing.setExpiryDate(data.expiryDate());
+        if (data.imagePath() != null) {
+            existing.setImagePath(blankToNull(data.imagePath()));
         }
         existing.setUpdatedAt(LocalDateTime.now(clock));
         return inputRepository.save(existing);
@@ -141,8 +149,14 @@ public class AgriStockUseCase {
         String cleanNote = optionalText(note, "Catatan", MAX_NOTE_LENGTH);
         int oldStock = input.getStock();
         int newStock = checkStock(oldStock + type.signedQuantity(quantity), oldStock);
-        AgriMovement movement = new AgriMovement(null, input.getId(), userId, type, quantity, cleanNote,
-                blankToNull(proofPath), LocalDateTime.now(clock));
+        AgriMovement movement = new AgriMovement();
+        movement.setAgriInputId(input.getId());
+        movement.setUserId(userId);
+        movement.setType(type);
+        movement.setQuantity(quantity);
+        movement.setNote(cleanNote);
+        movement.setProofPath(blankToNull(proofPath));
+        movement.setCreatedAt(LocalDateTime.now(clock));
         return persistMovement(input, newStock, oldStock, movement);
     }
 

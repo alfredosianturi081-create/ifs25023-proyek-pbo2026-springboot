@@ -1,5 +1,6 @@
 package org.delcom.ifs25023springbootagristock.adapter;
 
+import org.delcom.ifs25023springbootagristock.TestData;
 import org.delcom.ifs25023springbootagristock.adapter.presenter.AgriPresenter;
 import org.delcom.ifs25023springbootagristock.domain.entity.AgriInput;
 import org.delcom.ifs25023springbootagristock.domain.entity.AgriMovement;
@@ -17,9 +18,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class AgriPresenterTest {
 
     private final AgriPresenter presenter = new AgriPresenter();
-    private final AgriInput padi = new AgriInput(1, "Benih Padi", "Benih", "sak", 1250, 5, null, null,
+    private final AgriInput padi = TestData.agriInput(1, "Benih Padi", "Benih", "sak", 1250, 5, null, null,
             LocalDateTime.of(2026, 12, 10, 8, 5));
-    private final AgriMovement movement = new AgriMovement(4, 1, 1, MovementType.IN, 10, null, null,
+    private final AgriMovement movement = TestData.agriMovement(4, 1, 1, MovementType.IN, 10, null, null,
             LocalDateTime.of(2026, 12, 10, 8, 5));
 
     @Test

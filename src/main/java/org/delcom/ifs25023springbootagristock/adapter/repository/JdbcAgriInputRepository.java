@@ -121,15 +121,16 @@ public class JdbcAgriInputRepository implements IAgriInputRepository {
     }
 
     private static AgriInput map(ResultSet rs) throws SQLException {
-        return new AgriInput(
-                rs.getInt("id"),
-                rs.getString("name"),
-                rs.getString("category"),
-                rs.getString("unit"),
-                rs.getInt("stock"),
-                rs.getInt("min_stock"),
-                rs.getObject("expiry_date", LocalDate.class),
-                rs.getString("image_path"),
-                rs.getTimestamp("updated_at").toLocalDateTime());
+        AgriInput input = new AgriInput();
+        input.setId(rs.getInt("id"));
+        input.setName(rs.getString("name"));
+        input.setCategory(rs.getString("category"));
+        input.setUnit(rs.getString("unit"));
+        input.setStock(rs.getInt("stock"));
+        input.setMinStock(rs.getInt("min_stock"));
+        input.setExpiryDate(rs.getObject("expiry_date", LocalDate.class));
+        input.setImagePath(rs.getString("image_path"));
+        input.setUpdatedAt(rs.getTimestamp("updated_at").toLocalDateTime());
+        return input;
     }
 }

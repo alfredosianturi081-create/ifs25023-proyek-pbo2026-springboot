@@ -19,18 +19,6 @@ public class AgriMovement implements Serializable {
     public AgriMovement() {
     }
 
-    public AgriMovement(Integer id, int agriInputId, int userId, MovementType type, int quantity,
-                        String note, String proofPath, LocalDateTime createdAt) {
-        this.id = id;
-        this.agriInputId = agriInputId;
-        this.userId = userId;
-        this.type = type;
-        this.quantity = quantity;
-        this.note = note;
-        this.proofPath = proofPath;
-        this.createdAt = createdAt;
-    }
-
     public Integer getId() {
         return id;
     }

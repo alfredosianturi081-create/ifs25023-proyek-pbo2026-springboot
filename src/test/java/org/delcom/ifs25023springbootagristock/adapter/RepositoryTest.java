@@ -1,5 +1,6 @@
 package org.delcom.ifs25023springbootagristock.adapter;
 
+import org.delcom.ifs25023springbootagristock.TestData;
 import org.delcom.ifs25023springbootagristock.adapter.repository.AgriInputRepository;
 import org.delcom.ifs25023springbootagristock.adapter.repository.AgriMovementRepository;
 import org.delcom.ifs25023springbootagristock.adapter.repository.JdbcAgriInputRepository;
@@ -54,7 +55,7 @@ class RepositoryTest {
     }
 
     private static AgriInput newInput(String name, int stock, LocalDate expiry) {
-        return new AgriInput(null, name, "Benih", "sak", stock, 2, expiry, null, NOW);
+        return TestData.agriInput(null, name, "Benih", "sak", stock, 2, expiry, null, NOW);
     }
 
     private static void exerciseUsers(IUserRepository repo) {
@@ -115,9 +116,9 @@ class RepositoryTest {
     }
 
     private static void exerciseMovements(IAgriMovementRepository repo, int inputId, int userId, int otherUserId) {
-        AgriMovement a = repo.save(new AgriMovement(null, inputId, userId, MovementType.IN, 10, "restock", null, NOW));
-        repo.save(new AgriMovement(null, inputId, userId, MovementType.OUT, 2, null, "proofs/x.png", NOW));
-        repo.save(new AgriMovement(null, inputId, otherUserId, MovementType.IN, 1, null, null, NOW));
+        AgriMovement a = repo.save(TestData.agriMovement(null, inputId, userId, MovementType.IN, 10, "restock", null, NOW));
+        repo.save(TestData.agriMovement(null, inputId, userId, MovementType.OUT, 2, null, "proofs/x.png", NOW));
+        repo.save(TestData.agriMovement(null, inputId, otherUserId, MovementType.IN, 1, null, null, NOW));
 
         assertNotNull(a.getId());
         assertEquals(2, repo.findByUserId(userId).size());
@@ -176,7 +177,7 @@ class RepositoryTest {
         JdbcUserRepository users = new JdbcUserRepository(ds);
         User u = users.save("u1", "h", "U Satu", Role.USER);
         JdbcAgriMovementRepository movements = new JdbcAgriMovementRepository(ds);
-        AgriMovement orphan = new AgriMovement(null, 999, u.getId(), MovementType.IN, 1, null, null, NOW);
+        AgriMovement orphan = TestData.agriMovement(null, 999, u.getId(), MovementType.IN, 1, null, null, NOW);
         assertThrows(RepositoryException.class, () -> movements.save(orphan));
     }
 
@@ -208,7 +209,7 @@ class RepositoryTest {
         assertNull(new JdbcUserRepository(ds).save("a", "h", "A", Role.USER).getId());
         assertNull(new JdbcAgriInputRepository(ds).save(newInput("x", 1, null)).getId());
         assertNull(new JdbcAgriMovementRepository(ds)
-                .save(new AgriMovement(null, 1, 1, MovementType.IN, 1, null, null, NOW)).getId());
+                .save(TestData.agriMovement(null, 1, 1, MovementType.IN, 1, null, null, NOW)).getId());
     }
 
     @Test
@@ -242,8 +243,8 @@ class RepositoryTest {
         assertThrows(RepositoryException.class, () -> inputs.deleteById(1));
 
         JdbcAgriMovementRepository movements = new JdbcAgriMovementRepository(broken);
-        AgriMovement newMovement = new AgriMovement(null, 1, 1, MovementType.IN, 1, null, null, NOW);
-        AgriMovement oldMovement = new AgriMovement(1, 1, 1, MovementType.IN, 1, null, null, NOW);
+        AgriMovement newMovement = TestData.agriMovement(null, 1, 1, MovementType.IN, 1, null, null, NOW);
+        AgriMovement oldMovement = TestData.agriMovement(1, 1, 1, MovementType.IN, 1, null, null, NOW);
         assertThrows(RepositoryException.class, () -> movements.save(newMovement));
         assertThrows(RepositoryException.class, () -> movements.save(oldMovement));
         assertThrows(RepositoryException.class, () -> movements.findById(1));
