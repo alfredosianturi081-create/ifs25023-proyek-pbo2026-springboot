@@ -104,8 +104,11 @@ public class OpenAiAgriAiService implements IAgriAiService {
 
     /** Mengambil JSON array dari teks (boleh dibungkus code fence / kalimat) lalu memetakannya. */
     static List<AiGeneratedAgriRecommendation> parseRecommendations(String content) throws DomainException {
-        int start = content == null ? -1 : content.indexOf('[');
-        int end = content == null ? -1 : content.lastIndexOf(']');
+        if (content == null) {
+            throw new DomainException("AI tidak mengembalikan daftar rekomendasi");
+        }
+        int start = content.indexOf('[');
+        int end = content.lastIndexOf(']');
         if (start < 0 || end < start) {
             throw new DomainException("AI tidak mengembalikan daftar rekomendasi");
         }

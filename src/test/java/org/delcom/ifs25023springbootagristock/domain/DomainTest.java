@@ -44,7 +44,7 @@ class DomainTest {
         assertTrue(user.isAdmin());
         user.setRole(Role.USER);
         assertFalse(user.isAdmin());
-        assertEquals(new User(1, "a", "h", "A", Role.USER, null).getUsername(), "a");
+        assertEquals("a", new User(1, "a", "h", "A", Role.USER, null).getUsername());
     }
 
     @Test
