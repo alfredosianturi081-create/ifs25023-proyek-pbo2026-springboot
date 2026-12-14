@@ -15,6 +15,9 @@ public final class DataSourceFactory {
 
     private static final Logger LOG = LoggerFactory.getLogger(DataSourceFactory.class);
 
+    /** User bawaan H2; H2 lokal tidak memakai password sehingga tidak ada kredensial rahasia di kode. */
+    private static final String FALLBACK_USERNAME = "sa";
+
     private DataSourceFactory() {
     }
 
@@ -28,7 +31,7 @@ public final class DataSourceFactory {
             LOG.warn("Database utama tidak dapat dihubungi ({}). Beralih ke database cadangan H2.",
                     ex.getMessage());
             primary.close();
-            return build(fallbackUrl, "sa", "", connectionTimeoutMs);
+            return build(fallbackUrl, FALLBACK_USERNAME, null, connectionTimeoutMs);
         }
     }
 

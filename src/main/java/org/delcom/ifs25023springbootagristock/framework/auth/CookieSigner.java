@@ -13,7 +13,8 @@ import java.util.HexFormat;
  * Format nilai: {@code <userId>.<signature-hex>}.
  *
  * <p>Kunci diambil dari {@code COOKIE_SECRET} (env / .env). Bila kosong, dibuat kunci acak per proses
- * (cookie lama otomatis tidak berlaku setelah aplikasi restart).</p>
+ * (cookie lama otomatis tidak berlaku setelah aplikasi restart). Isi {@code COOKIE_SECRET} di server
+ * agar login tetap bertahan setelah redeploy.</p>
  */
 final class CookieSigner {
     private static final String ALGORITHM = "HmacSHA256";
@@ -31,23 +32,9 @@ final class CookieSigner {
         if (configured != null && !configured.isBlank()) {
             return configured.getBytes(StandardCharsets.UTF_8);
         }
-        // Kunci stabil (turunan kredensial server) agar login tidak hilang saat aplikasi di-restart/redeploy.
-        String seed = "agristock|" + env("ROOT_USERNAME") + "|" + env("ROOT_PASSWORD") + "|" + env("DB_PASSWORD");
-        try {
-            return MessageDigest.getInstance("SHA-256").digest(seed.getBytes(StandardCharsets.UTF_8));
-        } catch (GeneralSecurityException ex) {
-            byte[] random = new byte[32];
-            RANDOM.nextBytes(random);
-            return random;
-        }
-    }
-
-    private static String env(String name) {
-        String value = System.getProperty(name);
-        if (value == null || value.isBlank()) {
-            value = System.getenv(name);
-        }
-        return value == null ? "" : value;
+        byte[] random = new byte[32];
+        RANDOM.nextBytes(random);
+        return random;
     }
 
     static String sign(int userId) {

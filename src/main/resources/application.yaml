@@ -2,11 +2,10 @@ spring:
   application:
     name: ifs25023-proyek-pbo2026-springboot
   datasource:
-    # Default sama dengan .env.example agar aplikasi tidak crash saat .env tidak ada di server
-    # (.env tidak ikut ke Git/paket deploy). Nilai asli tetap diambil dari .env / environment variable.
+    # Semua nilai diambil dari .env / environment variable. Tidak ada kredensial di sini.
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_DATABASE:proyek_pbo2026_agristock}
     username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:postgres}
+    password: ${DB_PASSWORD:}
   sql:
     init:
       mode: never
@@ -36,7 +35,8 @@ server:
 
 app:
   root-username: ${ROOT_USERNAME:admin}
-  root-password: ${ROOT_PASSWORD:admin}
+  # Wajib diisi lewat .env / environment (tanpa nilai default).
+  root-password: ${ROOT_PASSWORD}
   upload-dir: ${UPLOAD_DIR:uploads}
   # Integrasi AI (OpenAI-compatible). Isi lewat .env atau environment server.
   openai:
