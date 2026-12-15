@@ -93,8 +93,6 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <!-- Fork wajib agar Spring Boot DevTools bisa restart otomatis. -->
-                    <fork>true</fork>
                     <excludeDevtools>true</excludeDevtools>
                     <excludes>
                         <exclude>
