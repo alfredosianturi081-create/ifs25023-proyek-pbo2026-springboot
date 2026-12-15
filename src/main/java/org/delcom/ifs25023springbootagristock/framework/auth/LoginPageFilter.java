@@ -5,7 +5,6 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -24,8 +23,8 @@ import java.util.Optional;
 /**
  * Menyajikan halaman /login sebagai HTML ringan tanpa bundle JavaScript Vaadin.
  *
- * <p>Halaman ini tetap memakai {@link AuthUseCase} dan menulis sesi/cookie yang sama dengan
- * {@link AuthSession}, sehingga aplikasi Vaadin di "/" langsung mengenali pengguna yang login.
+ * <p>Halaman ini tetap memakai {@link AuthUseCase} dan menulis atribut HTTP session yang sama
+ * dengan {@link AuthSession}, sehingga aplikasi Vaadin di "/" langsung mengenali pengguna yang login.
  * Tujuannya agar path publik /login cepat dimuat (Lighthouse Performance maksimal).</p>
  */
 @Component
@@ -35,8 +34,6 @@ public class LoginPageFilter implements Filter {
     private static final String LOGIN_PATH = "/login";
     private static final String SESSION_USER_ID = "currentUserId";
     private static final String SESSION_LOGGED_OUT = "authLoggedOut";
-    private static final String COOKIE_NAME = "agristock_uid";
-    private static final int COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 
     private static final String STYLE = """
             *{box-sizing:border-box}
@@ -56,8 +53,8 @@ public class LoginPageFilter implements Filter {
             .actions a{display:inline-block;margin-top:1rem;padding:.65rem 1rem;border-radius:6px;background:#1D4ED8;color:#FFFFFF;font-weight:600;text-decoration:none}
             """;
 
-    private final transient AuthUseCase authUseCase;
-    private final transient IUserRepository userRepository;
+    private final AuthUseCase authUseCase;
+    private final IUserRepository userRepository;
 
     public LoginPageFilter(AuthUseCase authUseCase, IUserRepository userRepository) {
         this.authUseCase = authUseCase;
@@ -88,7 +85,7 @@ public class LoginPageFilter implements Filter {
         if (currentUser(req).isPresent()) {
             renderSignedInPage(res);
         } else {
-            renderLoginPage(res, null, null);
+            renderLoginPage(res, false);
         }
     }
 
@@ -103,11 +100,10 @@ public class LoginPageFilter implements Filter {
             HttpSession session = req.getSession(true);
             session.setAttribute(SESSION_USER_ID, user.getId());
             session.setAttribute(SESSION_LOGGED_OUT, Boolean.FALSE);
-            rememberCookie(req, res, user.getId());
             res.setStatus(HttpServletResponse.SC_SEE_OTHER);
             res.setHeader("Location", req.getContextPath().isEmpty() ? "/" : req.getContextPath() + "/");
         } catch (ValidationException ex) {
-            renderLoginPage(res, ex.getMessage(), username);
+            renderLoginPage(res, true);
         }
     }
 
@@ -124,32 +120,10 @@ public class LoginPageFilter implements Filter {
                 }
             }
         }
-        Cookie[] cookies = req.getCookies();
-        if (cookies != null) {
-            for (Cookie cookie : cookies) {
-                if (COOKIE_NAME.equals(cookie.getName())) {
-                    Integer userId = CookieSigner.verify(cookie.getValue());
-                    if (userId != null) {
-                        return userRepository.findById(userId);
-                    }
-                }
-            }
-        }
         return Optional.empty();
     }
 
-    private void rememberCookie(HttpServletRequest req, HttpServletResponse res, int userId) {
-        Cookie cookie = new Cookie(COOKIE_NAME, CookieSigner.sign(userId));
-        cookie.setPath("/");
-        cookie.setHttpOnly(true);
-        cookie.setSecure(req.isSecure() || "https".equalsIgnoreCase(req.getHeader("X-Forwarded-Proto")));
-        cookie.setAttribute("SameSite", "Lax");
-        cookie.setMaxAge(COOKIE_MAX_AGE_SECONDS);
-        res.addCookie(cookie);
-    }
-
-    private static void renderLoginPage(HttpServletResponse res, String error, String username)
-            throws IOException {
+    private static void renderLoginPage(HttpServletResponse res, boolean showError) throws IOException {
         StringBuilder html = new StringBuilder(2048);
         html.append("<!doctype html><html lang=\"id\"><head><meta charset=\"utf-8\">")
                 .append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
@@ -161,13 +135,12 @@ public class LoginPageFilter implements Filter {
                 .append("<main class=\"page\"><section class=\"card\" aria-labelledby=\"login-title\">")
                 .append("<h1 id=\"login-title\">Masuk</h1>")
                 .append("<p class=\"subtitle\">Masuk untuk mengelola stok benih &amp; pupuk</p>");
-        if (error != null) {
-            html.append("<p class=\"error\" role=\"alert\">").append(escape(error)).append("</p>");
+        if (showError) {
+            html.append("<p class=\"error\" role=\"alert\">Username atau password salah.</p>");
         }
         html.append("<form method=\"post\" action=\"/login\">")
                 .append("<label for=\"login-username\">Username</label>")
-                .append("<input id=\"login-username\" name=\"username\" type=\"text\" autocomplete=\"username\" required autofocus value=\"")
-                .append(username == null ? "" : escape(username)).append("\">")
+                .append("<input id=\"login-username\" name=\"username\" type=\"text\" autocomplete=\"username\" required autofocus>")
                 .append("<label for=\"login-password\">Password</label>")
                 .append("<input id=\"login-password\" name=\"password\" type=\"password\" autocomplete=\"current-password\" required>")
                 .append("<button id=\"login-submit\" type=\"submit\">Masuk</button></form>")
@@ -197,8 +170,4 @@ public class LoginPageFilter implements Filter {
         res.getWriter().write(html);
     }
 
-    private static String escape(String value) {
-        return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-                .replace("\"", "&quot;").replace("'", "&#39;");
-    }
 }
