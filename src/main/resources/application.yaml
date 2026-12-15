@@ -18,7 +18,7 @@ spring:
       enabled: true
 
 server:
-  port: ${APP_PORT:${PORT:8080}}
+  port: ${PORT:${APP_PORT:8080}}
   # Aplikasi berjalan di belakang reverse proxy HTTPS (slif.cloud).
   forward-headers-strategy: native
   servlet:
@@ -35,8 +35,8 @@ server:
 
 app:
   root-username: ${ROOT_USERNAME:admin}
-  # Wajib diisi lewat .env / environment (tanpa nilai default).
-  root-password: ${ROOT_PASSWORD}
+  # Diisi lewat .env / environment. Bila kosong, akun root tidak dibuat agar web tetap start.
+  root-password: ${ROOT_PASSWORD:}
   upload-dir: ${UPLOAD_DIR:uploads}
   # Integrasi AI (OpenAI-compatible). Isi lewat .env atau environment server.
   openai:

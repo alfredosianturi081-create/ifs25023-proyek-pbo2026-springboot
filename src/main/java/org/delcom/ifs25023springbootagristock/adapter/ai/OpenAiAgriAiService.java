@@ -79,7 +79,7 @@ public class OpenAiAgriAiService implements IAgriAiService {
             response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (IOException | IllegalArgumentException ex) {
             throw new DomainException("Layanan AI tidak dapat dihubungi: " + ex.getMessage());
-        } catch (InterruptedException _) {
+        } catch (InterruptedException ignored) {
             Thread.currentThread().interrupt();
             throw new DomainException("Permintaan ke layanan AI dibatalkan");
         }
@@ -97,7 +97,7 @@ public class OpenAiAgriAiService implements IAgriAiService {
             Object first = ((List<?>) choices).get(0);
             Object message = ((Map<?, ?>) first).get("message");
             return (String) ((Map<?, ?>) message).get("content");
-        } catch (RuntimeException _) {
+        } catch (RuntimeException ignored) {
             throw new DomainException("Respons layanan AI tidak dikenali");
         }
     }
@@ -115,7 +115,7 @@ public class OpenAiAgriAiService implements IAgriAiService {
         List<?> raw;
         try {
             raw = (List<?>) Json.parse(content.substring(start, end + 1));
-        } catch (RuntimeException _) {
+        } catch (RuntimeException ignored) {
             throw new DomainException("Format jawaban AI tidak valid");
         }
         List<AiGeneratedAgriRecommendation> result = new ArrayList<>();

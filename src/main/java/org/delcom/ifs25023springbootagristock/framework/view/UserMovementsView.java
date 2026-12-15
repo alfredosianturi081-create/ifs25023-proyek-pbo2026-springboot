@@ -103,7 +103,7 @@ public class UserMovementsView extends VerticalLayout implements HasUrlParameter
             title.setText("Pergerakan Stok " + presenter.formatUserName(target));
             subtitle.setText("Hanya baca  \u2022  " + items.size() + " pergerakan");
             grid.setItems(items);
-        } catch (DomainException _) {
+        } catch (DomainException ignored) {
             event.forwardTo(UsersView.class);
         }
     }

@@ -17,6 +17,8 @@ import org.delcom.ifs25023springbootagristock.usecase.AgriAiUseCase;
 import org.delcom.ifs25023springbootagristock.usecase.AgriStockUseCase;
 import org.delcom.ifs25023springbootagristock.usecase.AuthUseCase;
 import org.delcom.ifs25023springbootagristock.usecase.UserUseCase;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
@@ -31,6 +33,7 @@ import java.time.Clock;
 @Configuration
 public class AppConfig {
 
+    private static final Logger LOG = LoggerFactory.getLogger(AppConfig.class);
     private static final long DB_CONNECTION_TIMEOUT_MS = 5000;
 
     @Bean
@@ -118,7 +121,13 @@ public class AppConfig {
             @Value("${app.root-username}") String rootUsername,
             @Value("${app.root-password}") String rootPassword
     ) {
-        return args -> authUseCase.ensureRootAdmin(rootUsername, rootPassword);
+        return args -> {
+            if (rootPassword == null || rootPassword.isBlank()) {
+                LOG.warn("ROOT_PASSWORD kosong; akun root admin tidak dibuat.");
+                return;
+            }
+            authUseCase.ensureRootAdmin(rootUsername, rootPassword);
+        };
     }
 
     @Bean

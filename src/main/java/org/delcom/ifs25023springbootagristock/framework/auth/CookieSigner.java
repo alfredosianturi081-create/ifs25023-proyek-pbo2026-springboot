@@ -63,7 +63,7 @@ final class CookieSigner {
             byte[] given = cookieValue.substring(dot + 1).getBytes(StandardCharsets.UTF_8);
             byte[] expected = signature(userId, key).getBytes(StandardCharsets.UTF_8);
             return MessageDigest.isEqual(given, expected) ? userId : null;
-        } catch (NumberFormatException _) {
+        } catch (NumberFormatException ignored) {
             return null;
         }
     }

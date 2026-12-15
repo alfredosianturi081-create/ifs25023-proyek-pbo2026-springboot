@@ -307,6 +307,10 @@ pipeline {
                     git -c safe.directory="$PWD" archive --format=zip --output=latest-app.zip HEAD
                     zip -q latest-app.zip "$JAR"
 
+                    # Sertakan juga app.jar di root ZIP untuk platform yang mencari
+                    # nama file tersebut secara langsung.
+                    zip -q latest-app.zip app.jar
+
                     # .env tidak masuk Git (.gitignore) tetapi wajib ada saat aplikasi
                     # start di server deploy. Pakai nilai dari .env.example yang di-track;
                     # environment variable asli di server tetap menang atas isi .env.

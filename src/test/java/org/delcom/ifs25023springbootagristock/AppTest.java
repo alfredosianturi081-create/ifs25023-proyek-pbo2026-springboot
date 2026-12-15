@@ -34,6 +34,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /** Smoke test: konteks Spring (profil test = H2), seed data, wiring AppConfig, dan delegasi App.main. */
@@ -123,6 +124,16 @@ class AppTest {
             verify(registration).addResourceLocations(expected);
             assertEquals('/', expected.charAt(expected.length() - 1));
         }
+    }
+
+    @Test
+    void seedRootAdminSkipsWhenRootPasswordMissing() throws Exception {
+        AppConfig config = new AppConfig();
+        AuthUseCase auth = mock(AuthUseCase.class);
+        for (String blank : new String[]{null, " "}) {
+            config.seedRootAdmin(auth, "admin", blank).run(null);
+        }
+        verifyNoInteractions(auth);
     }
 
     @Test
