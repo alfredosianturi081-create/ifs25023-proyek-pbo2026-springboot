@@ -43,6 +43,8 @@ import org.delcom.ifs25023springbootagristock.domain.repository.IUserRepository;
 import org.delcom.ifs25023springbootagristock.framework.auth.AuthSession;
 import org.delcom.ifs25023springbootagristock.usecase.AgriAiUseCase;
 import org.delcom.ifs25023springbootagristock.usecase.AgriStockUseCase;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -57,6 +59,8 @@ import java.util.concurrent.atomic.AtomicReference;
 @Route(value = "", layout = MainLayout.class)
 @PageTitle("AgriStock")
 public class AgriStockView extends VerticalLayout {
+    private static final Logger LOG = LoggerFactory.getLogger(AgriStockView.class);
+
     private static final String BACKGROUND = "background";
     private static final String COLOR = "color";
     private static final String COLOR_4B5563 = "#4B5563";
@@ -78,11 +82,11 @@ public class AgriStockView extends VerticalLayout {
 
     private static final long MAX_UPLOAD_BYTES = 5L * 1024 * 1024;
 
-    private final AgriStockUseCase stockUseCase;
-    private final AgriAiUseCase aiUseCase;
-    private final AgriPresenter presenter;
-    private final FileStorage fileStorage;
-    private final IUserRepository userRepository;
+    private final transient AgriStockUseCase stockUseCase;
+    private final transient AgriAiUseCase aiUseCase;
+    private final transient AgriPresenter presenter;
+    private final transient FileStorage fileStorage;
+    private final transient IUserRepository userRepository;
 
     private final Grid<AgriInput> inputGrid = new Grid<>(AgriInput.class, false);
     private final Grid<AgriStockUseCase.MovementEntry> movementGrid = new Grid<>();
@@ -757,6 +761,7 @@ public class AgriStockView extends VerticalLayout {
         } catch (DomainException ex) {
             return new AiOutcome(List.of(), presenter.showValidationError(ex.getMessage()));
         } catch (RuntimeException ex) {
+            LOG.error("Terjadi kesalahan tak terduga saat memproses rekomendasi AI", ex);
             return new AiOutcome(List.of(), "Terjadi kesalahan saat memproses AI");
         }
     }
@@ -788,8 +793,8 @@ public class AgriStockView extends VerticalLayout {
     private void deleteQuietly(String relativePath) {
         try {
             fileStorage.delete(relativePath);
-        } catch (IOException ignored) {
-            // abaikan: file sementara gagal dibersihkan tidak boleh menutupi pesan error utama
+        } catch (IOException ex) {
+            LOG.warn("Gagal membersihkan file unggahan sementara '{}'", relativePath, ex);
         }
     }
 

@@ -33,10 +33,10 @@ import java.util.List;
 @PageTitle("Pergerakan Pengguna | AgriStock")
 public class UserMovementsView extends VerticalLayout implements HasUrlParameter<Integer> {
 
-    private final AgriStockUseCase stockUseCase;
-    private final UserUseCase userUseCase;
-    private final AgriPresenter presenter;
-    private final IUserRepository userRepository;
+    private final transient AgriStockUseCase stockUseCase;
+    private final transient UserUseCase userUseCase;
+    private final transient AgriPresenter presenter;
+    private final transient IUserRepository userRepository;
 
     private final Grid<AgriStockUseCase.MovementEntry> grid = new Grid<>();
     private final H1 title = new H1("Pergerakan Stok Pengguna");
@@ -103,7 +103,7 @@ public class UserMovementsView extends VerticalLayout implements HasUrlParameter
             title.setText("Pergerakan Stok " + presenter.formatUserName(target));
             subtitle.setText("Hanya baca  \u2022  " + items.size() + " pergerakan");
             grid.setItems(items);
-        } catch (DomainException ex) {
+        } catch (DomainException _) {
             event.forwardTo(UsersView.class);
         }
     }

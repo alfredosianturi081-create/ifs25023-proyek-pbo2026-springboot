@@ -23,7 +23,7 @@ import org.delcom.ifs25023springbootagristock.usecase.UserUseCase;
 @PageTitle("Daftar Pengguna | AgriStock")
 public class UsersView extends VerticalLayout implements BeforeEnterObserver {
 
-    private final IUserRepository userRepository;
+    private final transient IUserRepository userRepository;
 
     public UsersView(UserUseCase userUseCase, IUserRepository userRepository) {
         this.userRepository = userRepository;

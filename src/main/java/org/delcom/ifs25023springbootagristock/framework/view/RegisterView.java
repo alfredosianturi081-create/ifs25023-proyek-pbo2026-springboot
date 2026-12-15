@@ -28,7 +28,7 @@ import org.delcom.ifs25023springbootagristock.usecase.AuthUseCase;
 @PageTitle("Daftar | AgriStock")
 public class RegisterView extends VerticalLayout implements BeforeEnterObserver {
 
-    private final IUserRepository userRepository;
+    private final transient IUserRepository userRepository;
 
     public RegisterView(AuthUseCase authUseCase, IUserRepository userRepository) {
         this.userRepository = userRepository;

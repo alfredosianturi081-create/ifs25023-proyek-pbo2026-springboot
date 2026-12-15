@@ -79,7 +79,7 @@ public class OpenAiAgriAiService implements IAgriAiService {
             response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (IOException | IllegalArgumentException ex) {
             throw new DomainException("Layanan AI tidak dapat dihubungi: " + ex.getMessage());
-        } catch (InterruptedException ex) {
+        } catch (InterruptedException _) {
             Thread.currentThread().interrupt();
             throw new DomainException("Permintaan ke layanan AI dibatalkan");
         }
@@ -97,7 +97,7 @@ public class OpenAiAgriAiService implements IAgriAiService {
             Object first = ((List<?>) choices).get(0);
             Object message = ((Map<?, ?>) first).get("message");
             return (String) ((Map<?, ?>) message).get("content");
-        } catch (RuntimeException ex) {
+        } catch (RuntimeException _) {
             throw new DomainException("Respons layanan AI tidak dikenali");
         }
     }
@@ -115,7 +115,7 @@ public class OpenAiAgriAiService implements IAgriAiService {
         List<?> raw;
         try {
             raw = (List<?>) Json.parse(content.substring(start, end + 1));
-        } catch (RuntimeException ex) {
+        } catch (RuntimeException _) {
             throw new DomainException("Format jawaban AI tidak valid");
         }
         List<AiGeneratedAgriRecommendation> result = new ArrayList<>();
@@ -148,9 +148,9 @@ public class OpenAiAgriAiService implements IAgriAiService {
     /** Menerima angka JSON atau teks seperti "10 sak" (hanya digit yang diambil). */
     private static Integer parseQuantity(Object value) {
         if (value instanceof Number number) {
-            return (int) Math.max(Integer.MIN_VALUE, Math.min(number.longValue(), Integer.MAX_VALUE));
+            return Math.clamp(number.longValue(), Integer.MIN_VALUE, Integer.MAX_VALUE);
         }
-        String digits = value instanceof String s ? s.replaceAll("[^0-9]", "") : "";
+        String digits = value instanceof String s ? s.replaceAll("\\D", "") : "";
         if (digits.isEmpty() || digits.length() > 9) {
             return null;
         }

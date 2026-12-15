@@ -29,7 +29,7 @@ import org.delcom.ifs25023springbootagristock.usecase.AuthUseCase;
 @PageTitle("Login | AgriStock")
 public class LoginView extends VerticalLayout implements BeforeEnterObserver {
 
-    private final IUserRepository userRepository;
+    private final transient IUserRepository userRepository;
 
     public LoginView(AuthUseCase authUseCase, IUserRepository userRepository) {
         this.userRepository = userRepository;
