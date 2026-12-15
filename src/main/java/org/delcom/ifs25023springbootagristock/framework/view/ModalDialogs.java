@@ -19,6 +19,23 @@ final class ModalDialogs {
     private static final String PROP_WIDTH = "width";
     private static final String BORDER_BOX = "border-box";
     private static final String WHITE = "#FFFFFF";
+    private static final String DIALOG_OVERLAY_JS = """
+            const overlay = this.$.overlay;
+            if (!overlay || !overlay.shadowRoot) {
+              return;
+            }
+            const content = overlay.shadowRoot.querySelector('[part="content"]');
+            if (content) {
+              content.style.padding = '0';
+              content.style.overflow = 'visible';
+              content.style.maxHeight = 'none';
+            }
+            const overlayPart = overlay.shadowRoot.querySelector('[part="overlay"]');
+            if (overlayPart) {
+              overlayPart.style.padding = '0';
+              overlayPart.style.overflow = 'hidden';
+            }
+            """;
 
     enum Tone {
         PRIMARY("#2563EB"),
@@ -96,25 +113,13 @@ final class ModalDialogs {
 
         dialog.removeAll();
         dialog.add(shell);
+        configureOverlay(dialog);
+    }
+
+    static void configureOverlay(Dialog dialog) {
         dialog.addOpenedChangeListener(event -> {
             if (event.isOpened()) {
-                dialog.getElement().executeJs("""
-                        const overlay = this.$.overlay;
-                        if (!overlay || !overlay.shadowRoot) {
-                          return;
-                        }
-                        const content = overlay.shadowRoot.querySelector('[part="content"]');
-                        if (content) {
-                          content.style.padding = '0';
-                          content.style.overflow = 'visible';
-                          content.style.maxHeight = 'none';
-                        }
-                        const overlayPart = overlay.shadowRoot.querySelector('[part="overlay"]');
-                        if (overlayPart) {
-                          overlayPart.style.padding = '0';
-                          overlayPart.style.overflow = 'hidden';
-                        }
-                        """);
+                dialog.getElement().executeJs(DIALOG_OVERLAY_JS);
             }
         });
     }

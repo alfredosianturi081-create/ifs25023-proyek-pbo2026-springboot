@@ -17,6 +17,7 @@ public class AgriMovement implements Serializable {
     private LocalDateTime createdAt;
 
     public AgriMovement() {
+        // Konstruktor kosong untuk serialisasi dan pemetaan repository.
     }
 
     public Integer getId() {

@@ -171,28 +171,7 @@ final class ImagePreviewDialog {
 
         dialog.removeAll();
         dialog.add(shell);
-
-        dialog.addOpenedChangeListener(event -> {
-            if (event.isOpened()) {
-                dialog.getElement().executeJs("""
-                        const overlay = this.$.overlay;
-                        if (!overlay || !overlay.shadowRoot) {
-                          return;
-                        }
-                        const content = overlay.shadowRoot.querySelector('[part="content"]');
-                        if (content) {
-                          content.style.padding = '0';
-                          content.style.overflow = 'visible';
-                          content.style.maxHeight = 'none';
-                        }
-                        const overlayPart = overlay.shadowRoot.querySelector('[part="overlay"]');
-                        if (overlayPart) {
-                          overlayPart.style.padding = '0';
-                          overlayPart.style.overflow = 'hidden';
-                        }
-                        """);
-            }
-        });
+        ModalDialogs.configureOverlay(dialog);
 
         dialog.open();
     }

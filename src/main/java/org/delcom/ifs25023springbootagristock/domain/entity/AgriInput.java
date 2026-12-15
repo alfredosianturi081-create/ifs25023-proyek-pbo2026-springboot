@@ -19,6 +19,7 @@ public class AgriInput implements Serializable {
     private LocalDateTime updatedAt;
 
     public AgriInput() {
+        // Konstruktor kosong untuk serialisasi dan pemetaan repository.
     }
 
     public Integer getId() {
