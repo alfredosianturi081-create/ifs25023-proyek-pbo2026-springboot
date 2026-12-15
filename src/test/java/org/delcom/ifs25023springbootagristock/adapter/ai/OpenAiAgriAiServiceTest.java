@@ -1,6 +1,7 @@
 package org.delcom.ifs25023springbootagristock.adapter.ai;
 
 import com.sun.net.httpserver.HttpServer;
+import org.delcom.ifs25023springbootagristock.TestSecrets;
 import org.delcom.ifs25023springbootagristock.domain.entity.AiGeneratedAgriRecommendation;
 import org.delcom.ifs25023springbootagristock.domain.exception.DomainException;
 import org.delcom.ifs25023springbootagristock.domain.exception.ValidationException;
@@ -57,23 +58,29 @@ class OpenAiAgriAiServiceTest {
 
     @Test
     void generatesRecommendationsFromChatCompletion() throws Exception {
-        responseBody = chat("Tentu! Ini hasilnya:\n```json\n[\n"
-                + "{\"name\":\" Benih Padi \",\"category\":\"Benih\",\"unit\":\"sak\",\"suggestedQuantity\":10,\"reason\":\" Sisa 3 \"},\n"
-                + "{\"name\":\"Urea\",\"category\":\"Pupuk\",\"unit\":\"karung\",\"suggestedQuantity\":\"20 karung\"},\n"
-                + "{\"name\":\"POC\",\"category\":\"Pupuk\",\"unit\":\"botol\",\"suggestedQuantity\":7.9,\"reason\":5},\n"
-                + "{\"name\":\"Besar\",\"category\":\"Pupuk\",\"unit\":\"kg\",\"suggestedQuantity\":3000000000},\n"
-                + "{\"name\":\"Negatif\",\"category\":\"Pupuk\",\"unit\":\"kg\",\"suggestedQuantity\":-5},\n"
-                + "\"bukan objek\",\n"
-                + "{\"category\":\"K\",\"unit\":\"u\",\"suggestedQuantity\":1},\n"
-                + "{\"name\":7,\"category\":\"K\",\"unit\":\"u\",\"suggestedQuantity\":1},\n"
-                + "{\"name\":\"n\",\"unit\":\"u\",\"suggestedQuantity\":1},\n"
-                + "{\"name\":\"n\",\"category\":\"K\",\"suggestedQuantity\":1},\n"
-                + "{\"name\":\"n\",\"category\":\"K\",\"unit\":\"u\"},\n"
-                + "{\"name\":\"n\",\"category\":\"K\",\"unit\":\"u\",\"suggestedQuantity\":\"abc\"},\n"
-                + "{\"name\":\"n\",\"category\":\"K\",\"unit\":\"u\",\"suggestedQuantity\":\"99999999999\"},\n"
-                + "{\"name\":\"n\",\"category\":\"K\",\"unit\":\"u\",\"suggestedQuantity\":true}\n"
-                + "]\n```");
-        OpenAiAgriAiService service = new OpenAiAgriAiService(baseUrl + "/", " rahasia ", " model-x ");
+        responseBody = chat("""
+                Tentu! Ini hasilnya:
+                ```json
+                [
+                {"name":" Benih Padi ","category":"Benih","unit":"sak","suggestedQuantity":10,"reason":" Sisa 3 "},
+                {"name":"Urea","category":"Pupuk","unit":"karung","suggestedQuantity":"20 karung"},
+                {"name":"POC","category":"Pupuk","unit":"botol","suggestedQuantity":7.9,"reason":5},
+                {"name":"Besar","category":"Pupuk","unit":"kg","suggestedQuantity":3000000000},
+                {"name":"Negatif","category":"Pupuk","unit":"kg","suggestedQuantity":-5},
+                "bukan objek",
+                {"category":"K","unit":"u","suggestedQuantity":1},
+                {"name":7,"category":"K","unit":"u","suggestedQuantity":1},
+                {"name":"n","unit":"u","suggestedQuantity":1},
+                {"name":"n","category":"K","suggestedQuantity":1},
+                {"name":"n","category":"K","unit":"u"},
+                {"name":"n","category":"K","unit":"u","suggestedQuantity":"abc"},
+                {"name":"n","category":"K","unit":"u","suggestedQuantity":"99999999999"},
+                {"name":"n","category":"K","unit":"u","suggestedQuantity":true}
+                ]
+                ```
+                """.stripTrailing());
+        String apiKey = TestSecrets.random();
+        OpenAiAgriAiService service = new OpenAiAgriAiService(baseUrl + "/", " " + apiKey + " ", " model-x ");
 
         List<AiGeneratedAgriRecommendation> result = service.generateRecommendations("stok menipis \"ok\"");
 
@@ -84,7 +91,7 @@ class OpenAiAgriAiServiceTest {
                 new AiGeneratedAgriRecommendation("Besar", "Pupuk", "kg", Integer.MAX_VALUE, ""),
                 new AiGeneratedAgriRecommendation("Negatif", "Pupuk", "kg", -5, "")), result);
         assertEquals("/v1/chat/completions", requestPath.get());
-        assertEquals("Bearer rahasia", requestAuth.get());
+        assertEquals("Bearer " + apiKey, requestAuth.get());
         assertTrue(requestBody.get().contains("\"model\":\"model-x\""));
         assertTrue(requestBody.get().contains("stok menipis \\\"ok\\\""));
         assertTrue(requestBody.get().contains("asisten manajemen stok benih & pupuk pertanian"));

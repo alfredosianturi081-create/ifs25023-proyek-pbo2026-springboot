@@ -34,7 +34,7 @@ class DataSourceFactoryTest {
     void fallsBackToH2WhenPrimaryDatabaseUnreachable() throws Exception {
         String fallback = h2Url("fallback");
         HikariDataSource dataSource = (HikariDataSource) DataSourceFactory.create(
-                "jdbc:postgresql://127.0.0.1:1/tidak_ada", "user", "pass", fallback, 1000);
+                "jdbc:postgresql://127.0.0.1:1/tidak_ada", "user", "", fallback, 1000);
         try {
             assertEquals(fallback, dataSource.getJdbcUrl());
             try (Connection connection = dataSource.getConnection()) {

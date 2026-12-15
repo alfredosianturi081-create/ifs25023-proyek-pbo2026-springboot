@@ -20,6 +20,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 
@@ -38,6 +40,8 @@ import static org.mockito.Mockito.when;
 @SpringBootTest
 @ActiveProfiles("test")
 class AppTest {
+
+    private static final String ROOT_PASSWORD_FOR_TESTS = TestSecrets.random();
 
     @Autowired
     private IAgriInputRepository inputRepository;
@@ -69,6 +73,11 @@ class AppTest {
     @Autowired
     private IPasswordHasher passwordHasher;
 
+    @DynamicPropertySource
+    static void configureRootPassword(DynamicPropertyRegistry registry) {
+        registry.add("app.root-password", () -> ROOT_PASSWORD_FOR_TESTS);
+    }
+
     @Test
     void contextLoadsAndWiresCleanArchitectureBeans() {
         assertNotNull(inputRepository);
@@ -88,7 +97,7 @@ class AppTest {
         var admin = userRepository.findByUsername("admin").orElseThrow();
         assertTrue(admin.isAdmin());
         assertTrue(admin.getPasswordHash().startsWith("$2"));
-        assertTrue(passwordHasher.matches("admin", admin.getPasswordHash()));
+        assertTrue(passwordHasher.matches(ROOT_PASSWORD_FOR_TESTS, admin.getPasswordHash()));
     }
 
     @Test

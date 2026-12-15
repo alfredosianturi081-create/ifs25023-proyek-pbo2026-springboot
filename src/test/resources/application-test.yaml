@@ -10,9 +10,6 @@ server:
 
 app:
   root-username: admin
-  root-password: admin
   upload-dir: target/test-uploads
   openai:
     endpoint: http://localhost:0/v1
-    key: test-key
-    model: test-model
