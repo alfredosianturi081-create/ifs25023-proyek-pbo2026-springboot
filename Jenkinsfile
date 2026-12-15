@@ -185,14 +185,59 @@ pipeline {
                         set -e
 
                         echo "=== SonarQube Analysis ==="
+                        SONAR_BASE_DIR="$(pwd -P)"
+                        JACOCO_REPORT="$SONAR_BASE_DIR/target/site/jacoco/jacoco.xml"
+
+                        if [ ! -d "$SONAR_BASE_DIR/target/classes" ] \
+                            || [ ! -d "$SONAR_BASE_DIR/target/test-classes" ]; then
+                            echo "ERROR: Bytecode hasil build tidak ditemukan di workspace scanner."
+                            exit 1
+                        fi
+                        if [ ! -s "$JACOCO_REPORT" ]; then
+                            echo "ERROR: Laporan JaCoCo tidak ditemukan atau kosong: $JACOCO_REPORT"
+                            exit 1
+                        fi
+
+                        echo "Scanner base directory: $SONAR_BASE_DIR"
+                        echo "JaCoCo report: $JACOCO_REPORT"
+                        LINE_SUMMARY="$(grep -o '<counter type="LINE"[^>]*/>' \
+                            "$JACOCO_REPORT" | tail -n 1 || true)"
+                        BRANCH_SUMMARY="$(grep -o '<counter type="BRANCH"[^>]*/>' \
+                            "$JACOCO_REPORT" | tail -n 1 || true)"
+                        echo "JaCoCo LINE summary: $LINE_SUMMARY"
+                        echo "JaCoCo BRANCH summary: $BRANCH_SUMMARY"
 
                         sonar-scanner \
-                            -Dsonar.java.binaries=target/classes \
-                            -Dsonar.java.test.binaries=target/test-classes \
-                            -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+                            -Dsonar.projectBaseDir="$SONAR_BASE_DIR" \
+                            -Dsonar.java.binaries="$SONAR_BASE_DIR/target/classes" \
+                            -Dsonar.java.test.binaries="$SONAR_BASE_DIR/target/test-classes" \
+                            -Dsonar.coverage.jacoco.xmlReportPaths="$JACOCO_REPORT"
 
                         echo "=== SonarQube Analysis Completed ==="
                     '''
+                }
+
+                script {
+                    if (!fileExists('.scannerwork/report-task.txt')) {
+                        error('SonarQube scanner did not create .scannerwork/report-task.txt.')
+                    }
+
+                    def sonarTask = readProperties file: '.scannerwork/report-task.txt'
+                    def taskId = sonarTask['ceTaskId']
+                    def projectKey = sonarTask['projectKey']
+                    def dashboardUrl = sonarTask['dashboardUrl']
+
+                    if (!taskId || !projectKey || !dashboardUrl) {
+                        error('SonarQube scanner did not provide complete task metadata.')
+                    }
+
+                    env.SONAR_TASK_ID = taskId
+                    env.SONAR_PROJECT_KEY = projectKey
+                    env.SONAR_DASHBOARD_URL = dashboardUrl
+
+                    echo "SonarQube project: ${env.SONAR_PROJECT_KEY}"
+                    echo "SonarQube task: ${env.SONAR_TASK_ID}"
+                    echo "SonarQube dashboard: ${env.SONAR_DASHBOARD_URL}"
                 }
             }
         }
@@ -203,7 +248,19 @@ pipeline {
         stage('Quality Gate') {
             steps {
                 timeout(time: 30, unit: 'MINUTES') {
-                    waitForQualityGate abortPipeline: true
+                    script {
+                        def qualityGate = waitForQualityGate(abortPipeline: false)
+                        echo "SonarQube Quality Gate status: ${qualityGate.status}"
+
+                        if (qualityGate.status != 'OK') {
+                            error(
+                                "SonarQube Quality Gate failed for project " +
+                                "${env.SONAR_PROJECT_KEY}, task ${env.SONAR_TASK_ID}. " +
+                                "Open ${env.SONAR_DASHBOARD_URL} to inspect the failed conditions; " +
+                                "the Jenkins step returns gate status but not individual metric details."
+                            )
+                        }
+                    }
                 }
             }
         }
