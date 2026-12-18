@@ -2,6 +2,7 @@ package org.delcom.ifs25023springbootagristock;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.CodeSource;
@@ -45,12 +46,16 @@ final class DotEnv {
     }
 
     static Path directoryOf(CodeSource codeSource) {
-        if (codeSource == null || codeSource.getLocation() == null) {
+        if (codeSource == null) {
+            return null;
+        }
+        URL location = codeSource.getLocation();
+        if (location == null) {
             return null;
         }
         try {
-            return jarDirectory(Path.of(codeSource.getLocation().toURI()));
-        } catch (URISyntaxException | RuntimeException ignored) {
+            return jarDirectory(Path.of(location.toURI()));
+        } catch (URISyntaxException | IllegalArgumentException ignored) {
             return null;
         }
     }
