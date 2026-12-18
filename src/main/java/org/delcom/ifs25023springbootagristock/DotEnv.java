@@ -1,5 +1,8 @@
 package org.delcom.ifs25023springbootagristock;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -18,6 +21,9 @@ import java.util.List;
  */
 final class DotEnv {
 
+    private static final Logger LOG = LoggerFactory.getLogger(DotEnv.class);
+    private static final String ENV_FILE = ".env";
+
     private DotEnv() {
     }
 
@@ -34,9 +40,9 @@ final class DotEnv {
 
     static List<Path> defaultPaths(Path appDir) {
         List<Path> paths = new ArrayList<>();
-        paths.add(Path.of(".env"));
+        paths.add(Path.of(ENV_FILE));
         if (appDir != null) {
-            paths.add(appDir.resolve(".env"));
+            paths.add(appDir.resolve(ENV_FILE));
         }
         return paths;
     }
@@ -55,7 +61,8 @@ final class DotEnv {
         }
         try {
             return jarDirectory(Path.of(location.toURI()));
-        } catch (URISyntaxException | IllegalArgumentException ignored) {
+        } catch (URISyntaxException | IllegalArgumentException ex) {
+            LOG.debug("Lokasi JAR tidak dapat dibaca: {}", location, ex);
             return null;
         }
     }

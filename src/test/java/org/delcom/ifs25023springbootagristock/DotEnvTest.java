@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DotEnvTest {
 
+    private static final String ENV_FILE = ".env";
     private static final String KEY = "APP_PORT_TEST_AGRISTOCK";
     private static final String QUOTED = "APP_PORT_QUOTED_AGRISTOCK";
     private static final String SINGLE = "APP_PORT_SINGLE_AGRISTOCK";
@@ -32,7 +33,7 @@ class DotEnvTest {
 
     @Test
     void loadReadsEnvFile(@TempDir Path tempDir) throws Exception {
-        Path env = tempDir.resolve(".env");
+        Path env = tempDir.resolve(ENV_FILE);
         Files.writeString(env, """
                 # komentar
                 %s=9090
@@ -56,7 +57,7 @@ class DotEnvTest {
         assertNull(System.getProperty(KEY));
 
         System.setProperty(KEY, "1111");
-        Path env = tempDir.resolve(".env");
+        Path env = tempDir.resolve(ENV_FILE);
         Files.writeString(env, KEY + "=2222\n");
         DotEnv.load(env);
 
@@ -89,10 +90,10 @@ class DotEnvTest {
     @Test
     void defaultPathsIncludeWorkingDirectoryAndJarDirectory(@TempDir Path tempDir) {
         List<Path> paths = DotEnv.defaultPaths(tempDir);
-        assertEquals(List.of(Path.of(".env"), tempDir.resolve(".env")), paths);
+        assertEquals(List.of(Path.of(ENV_FILE), tempDir.resolve(ENV_FILE)), paths);
 
-        assertEquals(List.of(Path.of(".env")), DotEnv.defaultPaths(null));
-        assertTrue(DotEnv.defaultPaths().contains(Path.of(".env")));
+        assertEquals(List.of(Path.of(ENV_FILE)), DotEnv.defaultPaths(null));
+        assertTrue(DotEnv.defaultPaths().contains(Path.of(ENV_FILE)));
     }
 
     @Test
