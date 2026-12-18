@@ -255,9 +255,19 @@ pipeline {
                     zip -q latest-app.zip app.jar
 
                     # .env tidak masuk Git (.gitignore) tetapi wajib ada saat aplikasi
-                    # start di server deploy. Pakai nilai dari .env.example yang di-track;
-                    # environment variable asli di server tetap menang atas isi .env.
+                    # start di server deploy. Salin dari .env.example agar konfigurasi AI
+                    # ikut terkemas. Nilai OPENAI_* dari environment / credential Jenkins
+                    # menimpa isi .env bila tersedia.
                     cp -f .env.example .env
+                    if [ -n "${OPENAI_ENDPOINT:-}" ]; then
+                        sed -i "s|^OPENAI_ENDPOINT=.*|OPENAI_ENDPOINT=${OPENAI_ENDPOINT}|" .env
+                    fi
+                    if [ -n "${OPENAI_KEY:-}" ]; then
+                        sed -i "s|^OPENAI_KEY=.*|OPENAI_KEY=${OPENAI_KEY}|" .env
+                    fi
+                    if [ -n "${OPENAI_MODEL:-}" ]; then
+                        sed -i "s|^OPENAI_MODEL=.*|OPENAI_MODEL=${OPENAI_MODEL}|" .env
+                    fi
                     zip -q latest-app.zip .env
 
                     echo "=== Application Package Created ==="

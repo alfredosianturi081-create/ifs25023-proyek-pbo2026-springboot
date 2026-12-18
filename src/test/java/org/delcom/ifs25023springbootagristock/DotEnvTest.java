@@ -5,12 +5,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.lang.reflect.Constructor;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.CodeSource;
+import java.security.cert.Certificate;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DotEnvTest {
 
@@ -79,6 +84,33 @@ class DotEnvTest {
     void environmentVariableTakesPrecedenceOverEnvFile() {
         DotEnv.applyLine("PATH=/tidak/dipakai");
         assertNotEquals("/tidak/dipakai", System.getProperty("PATH"));
+    }
+
+    @Test
+    void defaultPathsIncludeWorkingDirectoryAndJarDirectory(@TempDir Path tempDir) {
+        List<Path> paths = DotEnv.defaultPaths(tempDir);
+        assertEquals(List.of(Path.of(".env"), tempDir.resolve(".env")), paths);
+
+        assertEquals(List.of(Path.of(".env")), DotEnv.defaultPaths(null));
+        assertTrue(DotEnv.defaultPaths().contains(Path.of(".env")));
+    }
+
+    @Test
+    void directoryOfHandlesNullMissingLocationAndInvalidUri(@TempDir Path tempDir) throws Exception {
+        assertNull(DotEnv.directoryOf(null));
+        assertNull(DotEnv.directoryOf(new CodeSource((URL) null, (Certificate[]) null)));
+        assertNull(DotEnv.directoryOf(
+                new CodeSource(new URL("file", "", "folder dengan spasi"), (Certificate[]) null)));
+        assertEquals(tempDir, DotEnv.directoryOf(
+                new CodeSource(tempDir.toUri().toURL(), (Certificate[]) null)));
+    }
+
+    @Test
+    void jarDirectoryUsesFolderOrParent(@TempDir Path tempDir) throws Exception {
+        assertEquals(tempDir, DotEnv.jarDirectory(tempDir));
+        Path jar = tempDir.resolve("app.jar");
+        Files.writeString(jar, "x");
+        assertEquals(tempDir, DotEnv.jarDirectory(jar));
     }
 
     @Test

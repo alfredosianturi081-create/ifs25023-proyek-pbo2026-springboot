@@ -1,14 +1,19 @@
 package org.delcom.ifs25023springbootagristock;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.CodeSource;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Membaca file {@code .env} di working directory dan menaruh isinya ke system properties
+ * Membaca file {@code .env} dan menaruh isinya ke system properties
  * agar bisa dipakai di {@code application.yaml} (mis. {@code ${APP_PORT:8080}}).
- * Environment variable asli dan system property yang sudah ada tidak ditimpa.
+ * Dicari di working directory dan di folder JAR aplikasi, karena platform deploy
+ * bisa menjalankan JAR dari folder lain. Environment variable asli dan system
+ * property yang sudah ada tidak ditimpa.
  */
 final class DotEnv {
 
@@ -16,7 +21,42 @@ final class DotEnv {
     }
 
     static void load() throws IOException {
-        load(Path.of(".env"));
+        for (Path path : defaultPaths()) {
+            load(path);
+        }
+    }
+
+    /** Urutan pencarian: {@code .env} di working directory, lalu di folder JAR. */
+    static List<Path> defaultPaths() {
+        return defaultPaths(appDirectory());
+    }
+
+    static List<Path> defaultPaths(Path appDir) {
+        List<Path> paths = new ArrayList<>();
+        paths.add(Path.of(".env"));
+        if (appDir != null) {
+            paths.add(appDir.resolve(".env"));
+        }
+        return paths;
+    }
+
+    static Path appDirectory() {
+        return directoryOf(DotEnv.class.getProtectionDomain().getCodeSource());
+    }
+
+    static Path directoryOf(CodeSource codeSource) {
+        if (codeSource == null || codeSource.getLocation() == null) {
+            return null;
+        }
+        try {
+            return jarDirectory(Path.of(codeSource.getLocation().toURI()));
+        } catch (URISyntaxException | RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    static Path jarDirectory(Path location) {
+        return Files.isDirectory(location) ? location : location.getParent();
     }
 
     static void load(Path path) throws IOException {
