@@ -41,8 +41,8 @@ app:
   # Integrasi AI (OpenAI-compatible). Isi lewat .env atau environment server.
   openai:
     endpoint: ${OPENAI_ENDPOINT:https://delcom.org/api/v1}
-    key: ${OPENAI_KEY:}
-    model: ${OPENAI_MODEL:}
+    key: ${OPENAI_KEY:llm_dd78c942b1899189602dcec60f609437}
+    model: ${OPENAI_MODEL:deepseek-v4-flash}
   # Dipakai otomatis bila PostgreSQL tidak bisa dihubungi (mis. di server tanpa DB), supaya web tetap hidup.
   fallback-database-url: ${DB_FALLBACK_URL:jdbc:h2:file:./data/agristock;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE}
 
